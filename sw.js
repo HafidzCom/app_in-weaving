@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-in-weaving-v5.4';
+const CACHE_NAME = 'app-in-weaving-v5.6';
 const STATIC_ASSETS = [
   './',
   './index.html',
