@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>App.in-Weaving</title>
+
+    <!-- KONFIGURASI PWA & LOGO -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="App.in-Weaving">
+    <link rel="icon" type="image/png" sizes="96x96" href="./icons/icon-96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        body, html {
+            background-color: #0f172a;
+            margin: 0; padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            width: 100%; height: 100vh; height: 100dvh;
+            overflow: hidden; overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar { display: none; }
+        .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        select {
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat; background-size: 1.35em 1.35em; padding-right: 2.1rem;
+        }
+        .locked-input {
+            background-color: #f1f5f9; cursor: not-allowed; color: #475569;
+            font-weight: 700; border: 1px dashed #cbd5e1;
+        }
+        #appWrapperUtama { transition: transform 0.15s ease-out; }
+        @keyframes fadeScale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .animate-fade-in { animation: fadeScale 0.16s ease-out; }
+
+        /* =======================================================
+           DARK MODE KONSISTEN LANTAI PABRIK (V5.2)
+           ======================================================= */
+        .dark body, .dark #appWrapperUtama, .dark .bg-slate-50, .dark .bg-slate-100 {
+            background-color: #0b1220 !important; color: #f1f5f9 !important; border-color: #1e293b !important;
+        }
+        .dark .bg-white { background-color: #162033 !important; border-color: #293548 !important; color: #f1f5f9 !important; }
+        .dark .bg-slate-200 { background-color: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+        .dark .bg-slate-300 { background-color: #334155 !important; }
+        .dark .bg-rose-50\/50, .dark .bg-rose-50\/40, .dark .bg-rose-50 { background-color: #2c1520 !important; border-color: #5b2334 !important; }
+        .dark .bg-emerald-50 { background-color: #0f2922 !important; border-color: #1f4e3f !important; }
+        .dark .bg-cyan-50 { background-color: #0d2533 !important; border-color: #1e4b63 !important; }
+        .dark .bg-amber-50 { background-color: #2a2110 !important; border-color: #54411b !important; }
+        .dark .bg-blue-50 { background-color: #122138 !important; border-color: #233e66 !important; }
+        .dark .text-slate-800 { color: #f8fafc !important; }
+        .dark .text-slate-700 { color: #e2e8f0 !important; }
+        .dark .text-slate-600 { color: #cbd5e1 !important; }
+        .dark .text-slate-500 { color: #94a3b8 !important; }
+        .dark .text-slate-400 { color: #7c8da6 !important; }
+        .dark .border-slate-200, .dark .border-slate-300, .dark .border-slate-100 { border-color: #293548 !important; }
+        .dark .border-l-rose-500 { border-left-color: #f43f5e !important; }
+        .dark .border-l-amber-500 { border-left-color: #f59e0b !important; }
+        .dark .border-l-cyan-500 { border-left-color: #06b6d4 !important; }
+        .dark .border-l-emerald-500 { border-left-color: #10b981 !important; }
+        .dark input, .dark select, .dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+        .dark .locked-input { background-color: #1e293b !important; border-color: #334155 !important; color: #94a3b8 !important; }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+    <div id="appWrapperUtama" class="w-full h-full relative bg-slate-50 transition-colors duration-200">
+
+        <!-- SPLASH SCREEN -->
+        <div id="splashScreen" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+            <div class="w-28 h-28 bg-white rounded-3xl flex items-center justify-center border-2 border-slate-700 shadow-[0_0_30px_rgba(34,211,238,0.25)] mb-5 overflow-hidden relative p-1.5">
+                <img src="./icons/icon-192.png" alt="App.in-Weaving" class="w-full h-full object-contain">
+            </div>
+            <h1 class="font-black text-2xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-blue-400 mb-1">App.in-Weaving</h1>
+            <p class="text-cyan-400/90 text-[11px] font-bold tracking-[0.25em] uppercase mb-8">PT. New Minatex</p>
+            <div id="splashLoaderBox" class="flex flex-col items-center text-center max-w-xs">
+                <span id="splashSpinner" class="material-icons-round text-cyan-400 animate-spin text-2xl mb-2">autorenew</span>
+                <p id="splashStatus" class="text-slate-300 text-xs font-medium tracking-wide">Menghubungkan ke server...</p>
+                <button id="splashRetryBtn" type="button" onclick="location.reload()" class="hidden mt-4 px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black shadow-lg active:scale-95 transition-all">
+                    MUAT ULANG
+                </button>
+            </div>
+        </div>
+
+        <!-- WADAH UTAMA MODUL -->
+        <div id="appContentArea" class="w-full h-full overflow-hidden relative">
+
+            <!-- ======================================================================= -->
+            <!-- MODUL DASHBOARD                                                         -->
+            <!-- ======================================================================= -->
+            <div id="layarDashboard" class="hidden w-full h-full flex-col bg-slate-50 text-slate-800 z-10 absolute inset-0">
+                <div class="w-full bg-slate-900 text-white px-3.5 h-[60px] flex justify-between items-center shadow-md z-30 flex-none">
+                    <div class="flex items-center gap-1.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 border border-cyan-400/30 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+                            <img src="./icons/icon-96.png" alt="Logo" class="w-full h-full object-contain">
+                        </div>
+                        <div class="leading-tight mr-1">
+                            <h1 class="font-extrabold text-[13px] tracking-wide text-white">Dashboard</h1>
+                            <span class="text-[8px] font-bold text-cyan-400/90 uppercase tracking-widest block">Weaving V5</span>
+                        </div>
+
+                        <button id="headerBtnLogin" onclick="window.bukaModalAkun()" class="bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer border border-cyan-400/30">
+                            <span class="material-icons-round text-[14px]">login</span> MASUK
+                        </button>
+
+                        <button id="headerBtnLogout" onclick="window.logoutApp()" class="hidden bg-rose-600/90 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer border border-rose-400/30" title="Keluar Sesi">
+                            <span class="material-icons-round text-[14px]">logout</span> KELUAR
+                        </button>
+
+                        <button onclick="window.muatDataServer(true)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 flex items-center justify-center border border-slate-700 active:scale-95 transition-all cursor-pointer" title="Segarkan Data Server">
+                            <span id="btnRefreshGlobal" class="material-icons-round text-[15px]">refresh</span>
+                        </button>
+
+                        <button onclick="window.toggleDarkMode()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700 active:scale-95 transition-all cursor-pointer" title="Mode Gelap / Terang">
+                            <span id="iconDarkModeHeader" class="material-icons-round text-[15px]">dark_mode</span>
+                        </button>
+
+                        <button id="btnInstallPwaHeader" onclick="window.triggerPwaInstall()" class="hidden w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center border border-emerald-400/40 active:scale-95 transition-all cursor-pointer" title="Install Aplikasi">
+                            <span class="material-icons-round text-[15px]">download_for_offline</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QUICK FACTORY OVERVIEW STRIP -->
+                <div class="flex-none bg-slate-900/95 px-3.5 pb-3 pt-1 border-b border-slate-800 z-20">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div onclick="window.switchMenu('Downtime', document.getElementById('nav-downtime')); if(window.dtSetFilterStatus) window.dtSetFilterStatus('Jalan');" class="bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between cursor-pointer active:scale-95 transition-transform">
+                            <div>
+                                <span class="block text-[8px] font-bold text-slate-400 uppercase tracking-wider">Mesin Aktif</span>
+                                <span id="dashStatJalan" class="block text-base font-black text-emerald-400 leading-tight">0</span>
+                            </div>
+                            <span class="material-icons-round text-emerald-500/70 text-xl">play_circle</span>
+                        </div>
+                        <div onclick="window.switchMenu('Downtime', document.getElementById('nav-downtime')); if(window.dtSetFilterStatus) window.dtSetFilterStatus('Stop');" class="bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between cursor-pointer active:scale-95 transition-transform">
+                            <div>
+                                <span class="block text-[8px] font-bold text-slate-400 uppercase tracking-wider">Mesin Stop</span>
+                                <span id="dashStatStop" class="block text-base font-black text-rose-400 leading-tight">0</span>
+                            </div>
+                            <span class="material-icons-round text-rose-500/70 text-xl">pause_circle</span>
+                        </div>
+                        <div onclick="window.switchMenu('Efisiensi', document.getElementById('nav-efisiensi'));" class="bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between cursor-pointer active:scale-95 transition-transform">
+                            <div>
+                                <span class="block text-[8px] font-bold text-slate-400 uppercase tracking-wider">Input Efi</span>
+                                <span id="dashStatEfi" class="block text-base font-black text-cyan-400 leading-tight">0/0</span>
+                            </div>
+                            <span class="material-icons-round text-cyan-500/70 text-xl">speed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BANNER INSTALL PWA (OTOMATIS HILANG SETELAH TERINSTALL) -->
+                <div id="pwaInstallBanner" class="hidden flex-none bg-gradient-to-r from-cyan-600 to-blue-700 text-white px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm z-20">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="./icons/icon-96.png" alt="Icon" class="w-8 h-8 rounded-lg bg-white p-0.5 shrink-0 shadow">
+                        <div class="min-w-0 leading-tight">
+                            <span class="block text-[11px] font-black truncate">Install App.in-Weaving</span>
+                            <span class="block text-[9px] text-cyan-100 truncate">Pasang ke Layar Utama / Taskbar &amp; Start Bar</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="window.triggerPwaInstall()" class="bg-white text-cyan-700 font-black text-[10px] px-3 py-1.5 rounded-lg shadow active:scale-95 transition-all cursor-pointer">
+                            INSTALL
+                        </button>
+                        <button type="button" onclick="sessionStorage.setItem('hide_pwa_banner','1'); window.updateInstallUI();" class="text-white/80 hover:text-white p-1" title="Tutup">
+                            <span class="material-icons-round text-base">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MENU TAB ATAS -->
+                <div class="flex-none w-full bg-white border-b border-slate-200 flex items-center z-20 shadow-sm">
+                    <button id="tabInformasi" onclick="window.loadInfoContent('informasi', this)" data-cat="informasi" class="info-tab flex-1 py-2.5 text-[11px] font-black text-cyan-600 transition-colors relative text-center border-b-2 border-cyan-500">
+                        Informasi<span id="badge-informasi" class="hidden absolute top-2 right-1/4 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+                    </button>
+                    <button id="tabSdm" onclick="window.loadInfoContent('sdm', this)" data-cat="sdm" class="info-tab flex-1 py-2.5 text-[11px] font-bold text-slate-400 transition-colors relative text-center border-b-2 border-transparent">
+                        Data SDM<span id="badge-sdm" class="hidden absolute top-2 right-1/4 w-2 h-2 bg-rose-500 rounded-full"></span>
+                    </button>
+                </div>
+
+                <!-- CONTAINER KONTEN UTAMA -->
+                <div id="infoContentArea" class="flex-1 w-full overflow-y-auto p-3.5 space-y-4 pb-24 custom-scrollbar"></div>
+            </div>
+
+            <!-- MODAL LOGIN AMAN -->
+            <div id="modalAkunLogin" class="hidden fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4">
+                <div class="bg-white rounded-2xl w-full max-w-sm p-5 border border-slate-200 shadow-2xl relative animate-fade-in">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center">
+                                <span class="material-icons-round text-cyan-600 text-xl">verified_user</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Verifikasi Sesi</h3>
+                                <p class="text-[9px] font-bold text-cyan-600 uppercase tracking-widest">PT. New Minatex</p>
+                            </div>
+                        </div>
+                        <button onclick="window.tutupModalAkun()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center transition-colors">
+                            <span class="material-icons-round text-base">close</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Regu Aktif</label>
+                            <input type="text" id="akunReguView" class="w-full bg-slate-100 border border-slate-200 p-2 rounded-lg text-[11px] font-black text-slate-600 text-center" readonly>
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Shift Aktif</label>
+                            <input type="text" id="akunShiftView" class="w-full bg-slate-100 border border-slate-200 p-2 rounded-lg text-[11px] font-black text-slate-600 text-center" readonly>
+                        </div>
+                    </div>
+
+                    <div id="akunLiburBanner" class="hidden mb-3 bg-amber-50 border border-amber-300 text-amber-800 p-3 rounded-xl flex items-start gap-2.5">
+                        <span class="material-icons-round text-amber-500 text-xl shrink-0 mt-0.5">event_busy</span>
+                        <div>
+                            <p class="text-[11px] font-black uppercase tracking-wide">Jadwal Shift Libur (L)</p>
+                            <p class="text-[10px] font-semibold text-amber-700 leading-relaxed mt-0.5">Operasional pada shift ini sedang libur. Akses masuk dan input data dinonaktifkan sementara.</p>
+                        </div>
+                    </div>
+
+                    <div id="akunInputArea">
+                        <div class="mb-3">
+                            <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Nama Operator / Karu</label>
+                            <div class="relative">
+                                <span class="material-icons-round absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">person</span>
+                                <select id="akunUsername" onchange="if(this.value) document.getElementById('akunPassword').focus()" class="w-full bg-white border border-slate-300 pl-8 p-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-cyan-500 transition-colors">
+                                    <option value="">-- Pilih Nama --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Kata Sandi</label>
+                            <div class="relative">
+                                <span class="material-icons-round absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">lock</span>
+                                <input type="password" id="akunPassword" onkeypress="if(event.key==='Enter'){ event.preventDefault(); window.loginDariAkun(); }" placeholder="Masukkan kata sandi..." autocomplete="current-password" class="w-full bg-white border border-slate-300 pl-8 p-2.5 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-cyan-500 transition-colors">
+                            </div>
+                        </div>
+                        <div id="akunAlert" class="hidden mb-3 bg-rose-50 border-l-4 border-rose-500 text-rose-700 p-2.5 rounded-lg text-[10px] font-bold"></div>
+
+                        <button id="btnAkunLogin" onclick="window.loginDariAkun()" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-black text-xs py-3 rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span class="material-icons-round text-[16px]">how_to_reg</span> VALIDASI IDENTITAS
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================================= -->
+            <!-- 1. MODUL EFISIENSI MESIN                                                -->
+            <!-- ======================================================================= -->
+            <div id="formProduksi" class="hidden w-full h-full flex-col bg-slate-50 text-slate-800 z-10 absolute inset-0">
+                <div class="w-full bg-slate-900 text-white px-4 h-[60px] flex justify-between items-center shadow-md z-30 flex-none">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons-round text-cyan-400 text-xl">speed</span>
+                        <h1 class="font-extrabold text-sm tracking-wide text-cyan-50">Modul Efisiensi</h1>
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full overflow-y-auto custom-scrollbar p-3 pb-24">
+                    <div id="efiQueueBanner" class="hidden mb-2.5 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons-round text-amber-600 text-lg">cloud_upload</span>
+                            <span id="efiQueueText" class="text-[11px] font-black text-amber-800">0 mesin menunggu dikirim</span>
+                        </div>
+                        <button type="button" onclick="window.efiFlush()" class="bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black px-3 py-1.5 rounded-lg shadow-sm active:scale-95 transition-all">
+                            KIRIM SEKARANG
+                        </button>
+                    </div>
+
+                    <div class="mb-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="efi-area-scroll flex items-center gap-1.5 overflow-x-auto custom-scrollbar px-2.5 py-2">
+                            <button type="button" onclick="window.efiSetFilterArea('PN')"  id="efiBtnAreaPN"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">PN</button>
+                            <button type="button" onclick="window.efiSetFilterArea('ITM')" id="efiBtnAreaITM" class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">ITM</button>
+                            <button type="button" onclick="window.efiSetFilterArea('PC')"  id="efiBtnAreaPC"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">PC</button>
+                            <button type="button" onclick="window.efiSetFilterArea('SB')"  id="efiBtnAreaSB"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SB</button>
+                            <button type="button" onclick="window.efiSetFilterArea('SL')"  id="efiBtnAreaSL"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SL</button>
+                            <button type="button" onclick="window.efiSetFilterArea('SK')"  id="efiBtnAreaSK"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SK</button>
+                            <button type="button" onclick="window.efiSetFilterArea('GH9')" id="efiBtnAreaGH9" class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">GH9</button>
+                        </div>
+                    </div>
+
+                    <form id="formEfisiensi" onsubmit="window.efiSubmitData(event)" class="space-y-3">
+                        <input type="hidden" id="efiTgl"><input type="hidden" id="efiShift"><input type="hidden" id="efiRegu"><input type="hidden" id="efiTipeCounter">
+
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="grid grid-cols-12 gap-2 mb-2.5 items-end">
+                                <div class="col-span-5">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1">ID Mesin</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="window.efiNavMesin(-1)" class="px-1.5 bg-slate-100 border border-slate-300 rounded-lg text-slate-600 active:scale-95 flex items-center"><span class="material-icons-round text-base">chevron_left</span></button>
+                                        <select id="efiMesin" onchange="window.efiHitungTarget();" class="flex-1 min-w-0 border-2 border-cyan-400 bg-cyan-50 p-1.5 rounded-lg text-[11px] font-black text-cyan-800 outline-none focus:ring-2 focus:ring-cyan-500"></select>
+                                        <button type="button" onclick="window.efiNavMesin(1)" class="px-1.5 bg-slate-100 border border-slate-300 rounded-lg text-slate-600 active:scale-95 flex items-center"><span class="material-icons-round text-base">chevron_right</span></button>
+                                    </div>
+                                </div>
+                                <div class="col-span-4">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1 text-center">Jenis Kain</label>
+                                    <input type="text" id="efiKain" class="w-full locked-input p-1.5 rounded-lg text-[10px] font-bold text-center truncate" readonly>
+                                </div>
+                                <div class="col-span-3">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1 text-right">ID Prod</label>
+                                    <input type="text" id="efiIdProd" class="w-full bg-slate-800 text-cyan-400 font-mono text-[9px] font-bold p-1.5 rounded-lg text-center shadow-inner" readonly>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between bg-slate-100 border border-slate-200 p-2 rounded-lg text-center shadow-inner mb-2.5">
+                                <div class="flex-1 border-r border-slate-200"><span class="block text-[8px] font-bold text-slate-400">SPEED</span><span id="efiSpeed" class="block text-[11px] font-black text-slate-700">0</span></div>
+                                <div class="flex-1 border-r border-slate-200"><span class="block text-[8px] font-bold text-slate-400">KONSTANTA</span><span id="efiKons" class="block text-[11px] font-black text-slate-700">0</span></div>
+                                <div class="flex-1 border-r border-slate-200"><span class="block text-[8px] font-bold text-blue-500">PICK (Y)</span><span id="efiPickArt" class="block text-[11px] font-black text-blue-700">1</span></div>
+                                <div class="flex-1"><span class="block text-[8px] font-bold text-emerald-600">TARGET</span><span id="efiTarget" class="block text-[11px] font-black text-emerald-700">0</span></div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100">
+                                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg">
+                                    <span class="text-[9px] font-bold text-blue-600 uppercase">Pick Awal</span>
+                                    <input type="number" step="any" id="efiPickSblm" onfocus="this.select()" oninput="window.efiKalkulasiSilang()" onkeypress="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('efiPotong').focus(); }" class="w-20 bg-white border border-slate-300 rounded text-center text-xs font-black text-blue-700 py-1 outline-none focus:border-cyan-500" value="0">
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg">
+                                    <span class="text-[9px] font-bold text-emerald-600 uppercase">Potong</span>
+                                    <input type="number" step="any" id="efiPotong" onfocus="this.select()" oninput="window.efiKalkulasiSilang()" onkeypress="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('efiInputUtama').focus(); }" class="w-20 bg-white border border-slate-300 rounded text-center text-xs font-black text-emerald-700 py-1 outline-none focus:border-cyan-500" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 shadow-inner">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label id="lblInputUtama" class="text-[10px] font-black text-cyan-600 tracking-wider uppercase">PICK SEKARANG (AKHIR)</label>
+                                    <span class="text-[9px] font-bold text-slate-500 inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm">
+                                        <span id="lblHasilKecil">Estimasi Output :</span> <span id="valHasilKecil" class="text-cyan-700 font-black text-[10px]">0 Mtr</span>
+                                    </span>
+                                </div>
+                                <input type="number" step="any" inputmode="decimal" id="efiInputUtama" onfocus="this.select()" oninput="window.efiKalkulasiSilang()" onkeypress="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('btnSubmitEfi').click(); }" class="w-full border-2 border-cyan-400 bg-white p-2.5 rounded-xl text-3xl font-black text-center text-cyan-800 outline-none focus:ring-2 focus:ring-cyan-500 shadow-sm transition-colors" value="" placeholder="Ketik disini..." required>
+                            </div>
+
+                            <div class="w-full bg-slate-900 rounded-xl flex items-center justify-between px-5 py-3 border-b-4 border-emerald-500 shadow-md relative overflow-hidden">
+                                <div class="flex flex-col z-10">
+                                    <span class="text-[9px] font-black text-slate-400 tracking-widest uppercase">EFISIENSI MESIN</span>
+                                    <span class="text-[8px] font-bold text-slate-500">Kalkulasi Real-Time</span>
+                                </div>
+                                <div class="z-10 flex items-baseline gap-1">
+                                    <span id="efiMonitor" class="text-4xl font-black text-white drop-shadow-md transition-colors duration-200">0</span>
+                                    <span class="text-base font-bold text-emerald-400">%</span>
+                                </div>
+                                <span class="material-icons-round absolute -right-3 -bottom-3 text-[70px] text-slate-700/40 rotate-12">donut_large</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnSubmitEfi" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <span class="material-icons-round text-[18px]">save</span> SIMPAN &amp; LANJUT
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ======================================================================= -->
+            <!-- 2. MODUL HASIL POTONG KAIN                                              -->
+            <!-- ======================================================================= -->
+            <div id="formPotong" class="hidden w-full h-full flex-col bg-slate-50 text-slate-800 z-10 absolute inset-0">
+                <div class="w-full bg-slate-900 text-white px-4 h-[60px] flex justify-between items-center shadow-md z-30 flex-none">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons-round text-cyan-400 text-xl">content_cut</span>
+                        <h1 class="font-extrabold text-sm tracking-wide text-cyan-50">Form Potong Kain</h1>
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full overflow-y-auto custom-scrollbar p-3 pb-24">
+                    <div class="mb-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="hp-area-scroll flex items-center gap-1.5 overflow-x-auto custom-scrollbar px-2.5 py-2">
+                            <button type="button" onclick="window.hpSetFilterArea('PN')"  id="hpBtnAreaPN"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">PN</button>
+                            <button type="button" onclick="window.hpSetFilterArea('ITM')" id="hpBtnAreaITM" class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">ITM</button>
+                            <button type="button" onclick="window.hpSetFilterArea('PC')"  id="hpBtnAreaPC"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">PC</button>
+                            <button type="button" onclick="window.hpSetFilterArea('SB')"  id="hpBtnAreaSB"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SB</button>
+                            <button type="button" onclick="window.hpSetFilterArea('SL')"  id="hpBtnAreaSL"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SL</button>
+                            <button type="button" onclick="window.hpSetFilterArea('SK')"  id="hpBtnAreaSK"  class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">SK</button>
+                            <button type="button" onclick="window.hpSetFilterArea('GH9')" id="hpBtnAreaGH9" class="flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap bg-slate-800 text-slate-300 transition-colors">GH9</button>
+                        </div>
+                    </div>
+
+                    <form id="formInputPotong" onsubmit="window.hpSubmitData(event)" class="space-y-3">
+                        <input type="hidden" id="hpTgl"><input type="hidden" id="hpShift"><input type="hidden" id="hpRegu">
+
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                            <div class="grid grid-cols-12 gap-1.5 mb-2.5">
+                                <div class="col-span-4">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1">ID Mesin</label>
+                                    <select id="hpMesin" onchange="window.hpTrigerDariMesin();" class="w-full border-2 border-cyan-400 bg-cyan-50 p-1.5 rounded-lg text-[11px] font-black text-cyan-800 outline-none focus:ring-2 focus:ring-cyan-500" required></select>
+                                </div>
+                                <div class="col-span-3">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1 text-center">Jml Kain</label>
+                                    <input type="text" id="hpKainAngka" class="w-full bg-slate-100 border border-slate-300 p-1.5 rounded-lg text-[11px] font-black text-center text-slate-700" readonly>
+                                </div>
+                                <div class="col-span-5">
+                                    <label class="text-[9px] font-bold text-slate-500 block mb-1 text-right">ID Hasil (Auto)</label>
+                                    <input type="text" id="hpIdHasil" class="w-full bg-slate-800 text-cyan-400 font-mono text-[10px] font-bold p-1.5 rounded-lg text-center shadow-inner" readonly>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 shadow-inner">
+                                <div class="flex justify-between items-start mb-2 border-b border-slate-200 pb-1.5">
+                                    <div class="cursor-pointer active:scale-95 transition-transform" onclick="window.hpShowWOModal()">
+                                        <span class="block text-[8px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">NO. WO <span class="material-icons-round text-[11px] text-cyan-600">edit</span></span>
+                                        <span id="hpDashWO" class="block text-xs font-black text-cyan-700 leading-tight">-</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="block text-[8px] font-bold text-slate-400 uppercase tracking-widest">JENIS KAIN</span>
+                                        <span id="hpDashKain" class="block text-xs font-black text-slate-700 leading-tight">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <div class="flex justify-between text-[9px] font-bold text-slate-500 mb-1">
+                                        <span>PROSES: <span id="hpDashProses" class="text-cyan-600 font-black">0</span></span>
+                                        <span id="hpDashPct" class="text-slate-600 font-black">0%</span>
+                                        <span>TARGET: <span id="hpDashTarget" class="text-emerald-600 font-black">0</span></span>
+                                    </div>
+                                    <div class="w-full bg-slate-300 rounded-full h-2 overflow-hidden">
+                                        <div id="hpDashProgress" class="bg-gradient-to-r from-cyan-500 to-emerald-500 h-2 rounded-full transition-all duration-300" style="width:0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-4 divide-x divide-slate-300 text-center items-center mt-2">
+                                    <div>
+                                        <span class="block text-[8px] font-bold text-slate-400 uppercase">LUSI</span>
+                                        <span id="hpLusi" class="block text-[11px] font-black text-slate-700 truncate px-1">-</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-[8px] font-bold text-slate-400 uppercase">PICK</span>
+                                        <span id="hpPick" class="block text-[11px] font-black text-cyan-600">0</span>
+                                    </div>
+                                    <div>
+                                        <span class="block text-[8px] font-bold text-emerald-600 uppercase">NO. AKHIR</span>
+                                        <span id="hpUrut" class="block text-[11px] font-black text-emerald-700">0000</span>
+                                    </div>
+                                    <div class="px-1">
+                                        <span class="block text-[8px] font-bold text-slate-400 uppercase">POTONG</span>
+                                        <select id="hpPotongKe" class="w-full text-center text-[11px] font-black text-rose-600 bg-transparent outline-none cursor-pointer">
+                                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-2.5 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-wider">SUPLIER PAKAN</span>
+                                    <div class="flex gap-3 items-center">
+                                        <label class="flex items-center gap-1 cursor-pointer">
+                                            <input type="radio" name="radioPakan" value="1" onchange="window.togglePakan()" checked class="w-3.5 h-3.5 text-cyan-500">
+                                            <span class="text-[11px] font-bold text-slate-700">1 Pakan</span>
+                                        </label>
+                                        <label class="flex items-center gap-1 cursor-pointer">
+                                            <input type="radio" name="radioPakan" value="2" onchange="window.togglePakan()" class="w-3.5 h-3.5 text-cyan-500">
+                                            <span class="text-[11px] font-bold text-slate-700">2 Pakan</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 w-full">
+                                    <select id="pakan1" class="w-full bg-white border border-slate-300 p-2 rounded-lg text-[11px] font-bold outline-none focus:border-cyan-500"></select>
+                                    <select id="pakan2" class="w-full bg-white border border-slate-300 p-2 rounded-lg text-[11px] font-bold outline-none focus:border-cyan-500 hidden"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <input type="hidden" id="hpCounter" value="0">
+                            <input type="hidden" id="hpMeter" value="0">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 shadow-inner">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label id="lblInputUtamaHp" class="text-[10px] font-black text-cyan-600 tracking-wider uppercase">NILAI COUNTER</label>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                                        <span id="lblHasilKecilHp">Estimasi :</span> <span id="valHasilKecilHp" class="text-cyan-700 font-black">0 Mtr</span>
+                                    </span>
+                                </div>
+                                <input type="number" step="any" inputmode="decimal" id="hpInputUtama" onfocus="this.select()" oninput="window.hpHitungKalkulasiSilang()" onkeypress="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('btnSubmitHp').click(); }" class="w-full border-2 border-cyan-400 bg-white p-2.5 rounded-xl text-3xl font-black text-center text-cyan-800 outline-none focus:ring-2 focus:ring-cyan-500 shadow-sm transition-colors" value="" placeholder="Ketik disini..." required>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnSubmitHp" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <span class="material-icons-round text-[18px]">content_cut</span> SIMPAN HASIL POTONG
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ======================================================================= -->
+            <!-- 3. MODUL DOWNTIME V5                                                    -->
+            <!-- ======================================================================= -->
+            <div id="formDowntime" class="hidden w-full h-full flex-col bg-slate-50 text-slate-800 z-10 absolute inset-0">
+                <div class="w-full bg-slate-900 text-white px-4 h-[60px] flex justify-between items-center shadow-md z-30 flex-none">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons-round text-rose-400 text-xl">power_settings_new</span>
+                        <h1 class="font-extrabold text-sm tracking-wide text-rose-50">Modul Downtime</h1>
+                    </div>
+                </div>
+
+                <div id="dtStickyHeader" class="flex-none bg-slate-50 px-3 pt-2.5 pb-1.5 border-b border-slate-200 z-20">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-2">
+                        <div class="flex items-center justify-between px-2.5 py-2 bg-slate-100 border-b border-slate-200 gap-1.5">
+                            <button type="button" id="dtBtnStSemua" onclick="window.dtSetFilterStatus('Semua')" class="flex-1 text-center py-1.5 rounded-lg text-xs font-black transition-all">Semua</button>
+                            <button type="button" id="dtBtnStStop"  onclick="window.dtSetFilterStatus('Stop')"  class="flex-1 text-center py-1.5 rounded-lg text-xs font-black transition-all">Stop</button>
+                            <button type="button" id="dtBtnStJalan" onclick="window.dtSetFilterStatus('Jalan')" class="flex-1 text-center py-1.5 rounded-lg text-xs font-black transition-all">Jalan</button>
+                        </div>
+                        <div id="dtAreaPills" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar px-2.5 py-2"></div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <span class="material-icons-round absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
+                            <input type="text" id="dtSearchMesin" oninput="window.dtSetSearch(this.value)" placeholder="Cari mesin / kain / kode stop..." class="w-full pl-8 pr-7 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 outline-none focus:border-cyan-500">
+                            <button type="button" id="dtClearSearch" onclick="document.getElementById('dtSearchMesin').value=''; window.dtSetSearch('');" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><span class="material-icons-round text-[16px]">close</span></button>
+                        </div>
+                        <div id="dtMassalBox" class="shrink-0"></div>
+                    </div>
+                </div>
+
+                <div id="dtListArea" class="flex-1 w-full overflow-y-auto custom-scrollbar px-3 pt-2 pb-24">
+                    <div id="dtListContainer" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div id="appBottomMenu" class="hidden">
+            <nav class="fixed bottom-0 left-0 right-0 w-full bg-slate-900/95 backdrop-blur-md border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.35)] z-[90] flex justify-around items-center pb-[calc(0.45rem+env(safe-area-inset-bottom))] pt-1.5 h-[62px]">
+                <button type="button" id="nav-dashboard" onclick="window.switchMenu('Dashboard', this)" class="nav-item flex-1 flex flex-col items-center justify-center text-cyan-400 cursor-pointer py-1 transition-all active:scale-95 relative">
+                    <span class="material-icons-round text-[22px] mb-0.5">dashboard</span>
+                    <span class="font-bold text-[10px] tracking-tight">Dashboard</span>
+                </button>
+                <button type="button" id="nav-efisiensi" onclick="window.switchMenu('Efisiensi', this)" class="nav-item flex-1 flex flex-col items-center justify-center text-slate-400 cursor-pointer py-1 transition-all active:scale-95 relative">
+                    <span class="material-icons-round text-[22px] mb-0.5">speed</span>
+                    <span class="font-medium text-[10px] tracking-tight">Efisiensi</span>
+                    <span id="navBadgeEfi" class="hidden absolute top-0.5 right-1/4 bg-amber-500 text-slate-950 text-[8px] font-black px-1.5 rounded-full leading-tight shadow">0</span>
+                </button>
+                <button type="button" id="nav-potong" onclick="window.switchMenu('Potong', this)" class="nav-item flex-1 flex flex-col items-center justify-center text-slate-400 cursor-pointer py-1 transition-all active:scale-95 relative">
+                    <span class="material-icons-round text-[22px] mb-0.5">content_cut</span>
+                    <span class="font-medium text-[10px] tracking-tight">Potong</span>
+                </button>
+                <button type="button" id="nav-downtime" onclick="window.switchMenu('Downtime', this)" class="nav-item flex-1 flex flex-col items-center justify-center text-slate-400 cursor-pointer py-1 transition-all active:scale-95 relative">
+                    <span class="material-icons-round text-[22px] mb-0.5">power_settings_new</span>
+                    <span class="font-medium text-[10px] tracking-tight">Downtime</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <audio id="notifSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+    <script src="./app.js"></script>
+</body>
+</html>
