@@ -113,7 +113,7 @@ window.showPostInstallGuide = function() {
     <div id="pwaGuideModal" class="fixed inset-0 z-[100001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl animate-fade-in">
             <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3">
-                <img src="./icons/icon-192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
+                <img src="./icon-192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
                 <div>
                     <h3 class="text-sm font-black text-emerald-600">Aplikasi Berhasil Terpasang!</h3>
                     <p class="text-[10px] font-bold text-slate-500">App.in-Weaving siap digunakan seperti aplikasi asli</p>
@@ -124,7 +124,7 @@ window.showPostInstallGuide = function() {
                     <span class="material-icons-round text-cyan-600 text-lg shrink-0">desktop_windows</span>
                     <div>
                         <b class="text-slate-800 block">Windows (Taskbar, Start Bar, Desktop):</b>
-                        Jika popup browser muncul, centang <b>Pin to taskbar</b>, <b>Pin to Start</b>, atau <b>Desktop shortcut</b>. Atau klik menu <b>⋮</b> di pojok kanan atas jendela aplikasi → <b>Pin to taskbar</b>.
+                        Jika popup browser muncul, centang <b>Pin to taskbar</b>, <b>Pin to Start</b>, atau <b>Desktop shortcut</b>. Atau klik menu <b>â‹®</b> di pojok kanan atas jendela aplikasi â†’ <b>Pin to taskbar</b>.
                     </div>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-start gap-2">
@@ -146,7 +146,7 @@ window.showIosInstallGuide = function() {
     document.body.insertAdjacentHTML('beforeend', `
     <div id="pwaGuideModal" class="fixed inset-0 z-[100001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl animate-fade-in text-center">
-            <img src="./icons/icon-192.png" alt="Logo" class="w-14 h-14 mx-auto rounded-xl border border-slate-200 shadow-sm mb-3">
+            <img src="./icon-192.png" alt="Logo" class="w-14 h-14 mx-auto rounded-xl border border-slate-200 shadow-sm mb-3">
             <h3 class="text-sm font-black text-slate-800 mb-1.5">Install di iPhone / iPad</h3>
             <p class="text-[11px] font-medium text-slate-600 leading-relaxed mb-4">
                 1. Ketuk tombol <b>Share</b> (ikon kotak dengan panah ke atas) di Safari.<br>
@@ -453,7 +453,7 @@ window.muatDataServer = function(isRefresh) {
                         let btnInfo = document.getElementById('tabInformasi');
                         if (btnInfo) window.loadInfoContent('informasi', btnInfo);
                     }
-                    window.showToast("Data berhasil disegarkan ✓", "ok");
+                    window.showToast("Data berhasil disegarkan âœ“", "ok");
                 }
             } catch (errInit) {
                 console.error('Init error:', errInit);
@@ -840,7 +840,7 @@ window.loginDariAkun = function() {
             window.currentUser = res.user; window.sessionToken = res.token;
             document.getElementById('akunPassword').value = '';
             window.tutupModalAkun(); window.updateGlobalUserInfo();
-            window.showToast(`Selamat bertugas, ${res.user.nama_lengkap} ✓`, "ok");
+            window.showToast(`Selamat bertugas, ${res.user.nama_lengkap} âœ“`, "ok");
             if (window.activeMenu === 'Dashboard') window.loadInfoContent('informasi', document.getElementById('tabInformasi'));
             if (typeof window.efiTanyaSisaAntrian === 'function') window.efiTanyaSisaAntrian();
         } else {
@@ -927,7 +927,7 @@ window.submitInfoData = function(kategori) {
         if (res && res.authExpired) { window.handleAuthExpired(res.message); return; }
         if (res && res.success) {
             db.informasi.unshift(newInfo);
-            window.showToast("Informasi berhasil dikirim ✓", "ok");
+            window.showToast("Informasi berhasil dikirim âœ“", "ok");
             window.loadInfoContent('informasi', document.getElementById('tabInformasi'));
         } else { window.showAppAlert("Gagal", (res && res.message) || "Gagal menyimpan", "error"); }
     }).withFailureHandler(err => {
@@ -993,7 +993,7 @@ window.applyFilterSDM = function() {
     if (filteredData.length === 0) {
         let tglLabel = fTgl ? fTgl.split('-').reverse().join('-') : 'Semua Tanggal';
         let shfLabel = fShift ? ('Shift ' + fShift.charAt(0).toUpperCase() + fShift.slice(1)) : 'Semua Shift';
-        let regLabel = fRegu ? (' • ' + fRegu) : '';
+        let regLabel = fRegu ? (' â€¢ ' + fRegu) : '';
         container.innerHTML = `<div class="flex items-center justify-center min-h-[50vh] px-2"><div class="bg-white border border-slate-200 rounded-2xl shadow-md p-6 max-w-sm w-full text-center animate-fade-in"><div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center mb-4 shadow-inner"><span class="material-icons-round text-amber-500 text-3xl">manage_accounts</span></div><div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full text-[10px] font-black text-slate-600 mb-3"><span class="material-icons-round text-[13px] text-cyan-600">event_note</span><span>${esc(tglLabel)} &bull; ${esc(shfLabel)}${esc(regLabel)}</span></div><h3 class="text-sm font-black text-slate-800 tracking-wide mb-1.5">SDM Belum Diatur</h3><p class="text-[11px] font-medium text-slate-500 leading-relaxed mb-5">Data SDM untuk tanggal dan shift tersebut belum diatur. Silakan hubungi <b>atasan / supervisor</b> Anda untuk pengaturan SDM.</p><button type="button" onclick="window.refreshDataSdm()" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-black shadow-sm active:scale-95 transition-all cursor-pointer"><span class="material-icons-round text-[16px]">refresh</span> CEK ULANG DATA SDM</button></div></div>`;
         return;
     }
@@ -1103,7 +1103,7 @@ window.efiFlush = function() {
             });
             window.efiFilterMesin();
             window.showAppAlert('Sebagian Gagal', ditolak.map(d => `${d.p.id_mesin}: ${d.msg || 'ditolak'}`).join('\n'), 'error');
-        } else { window.showToast(`${batch.length} mesin berhasil disimpan ✓`, 'ok'); }
+        } else { window.showToast(`${batch.length} mesin berhasil disimpan âœ“`, 'ok'); }
         selesai();
     }).withFailureHandler(() => {
         window.showToast('Koneksi terputus, data aman di perangkat', 'err'); selesai();
@@ -1160,7 +1160,7 @@ window.efiUpdateAreaBadges = function() {
     AREAS_LIST.forEach(a => {
         let btn = document.getElementById('efiBtnArea' + a); if (!btn) return;
         let sisa = window.efiGetListArea(a).length, aktif = (a === efiDataState.area);
-        let badge = sisa > 0 ? `<span class="ml-1 px-1.5 rounded-full text-[9px] ${aktif ? 'bg-white/25 text-white' : 'bg-slate-600 text-slate-200'}">${sisa}</span>` : `<span class="ml-1 text-emerald-300 text-[10px]">✓</span>`;
+        let badge = sisa > 0 ? `<span class="ml-1 px-1.5 rounded-full text-[9px] ${aktif ? 'bg-white/25 text-white' : 'bg-slate-600 text-slate-200'}">${sisa}</span>` : `<span class="ml-1 text-emerald-300 text-[10px]">âœ“</span>`;
         btn.innerHTML = a + badge;
         btn.className = aktif
             ? 'flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap text-white shadow-sm ring-1 bg-cyan-600 ring-cyan-400 transition-colors flex items-center'
@@ -1337,7 +1337,7 @@ window.hpUpdateAreaBadges = function() {
     AREAS_LIST.forEach(a => {
         let btn = document.getElementById('hpBtnArea' + a); if (!btn) return;
         let sisa = window.hpGetListArea(a).length, aktif = (a === hpDataState.area);
-        let badge = sisa > 0 ? `<span class="ml-1 px-1.5 rounded-full text-[9px] ${aktif ? 'bg-white/25 text-white' : 'bg-slate-600 text-slate-200'}">${sisa}</span>` : `<span class="ml-1 text-emerald-300 text-[10px]">✓</span>`;
+        let badge = sisa > 0 ? `<span class="ml-1 px-1.5 rounded-full text-[9px] ${aktif ? 'bg-white/25 text-white' : 'bg-slate-600 text-slate-200'}">${sisa}</span>` : `<span class="ml-1 text-emerald-300 text-[10px]">âœ“</span>`;
         btn.innerHTML = a + badge;
         btn.className = aktif
             ? 'flex-none px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap text-white shadow-sm ring-1 bg-cyan-600 ring-cyan-400 transition-colors flex items-center'
@@ -1536,7 +1536,7 @@ window.hpSubmitData = function(e) {
         if (res && res.authExpired) { rollbackHp(); window.handleAuthExpired(res.message); return; }
         if (res && res.success) {
             if (woDb && res.pot_terakhir !== undefined) woDb.pot_terakhir = res.pot_terakhir;
-            window.showToast(`Potong ${idMesin} tersimpan ✓`, 'ok');
+            window.showToast(`Potong ${idMesin} tersimpan âœ“`, 'ok');
         } else { rollbackHp(); window.showAppAlert("Gagal Menyimpan", (res && res.message) || "Gagal menyimpan data potong", "error"); }
     }).withFailureHandler(err => {
         delete window.hpPending[idMesin]; rollbackHp(); window.showAppAlert("Terputus", err.message, "error");
@@ -1646,7 +1646,7 @@ window.dtRenderList = function() {
             let tMulai = new Date(String(awalStop).trim().replace(' ', 'T'));
             if (!isNaN(tMulai.getTime())) {
                 let mnt = Math.max(0, Math.floor((Date.now() - tMulai.getTime()) / 60000));
-                teksDurasi = mnt >= 60 ? ` • ${Math.floor(mnt / 60)}j ${mnt % 60}m` : ` • ${mnt}m`;
+                teksDurasi = mnt >= 60 ? ` â€¢ ${Math.floor(mnt / 60)}j ${mnt % 60}m` : ` â€¢ ${mnt}m`;
             }
         }
         let cardCls = isJalan ? 'bg-white border-slate-200' : 'bg-rose-50/50 border-rose-200', stripe = isJalan ? '#10b981' : '#e11d48';
@@ -1704,7 +1704,7 @@ window.dtKirimEditDT07 = function(idMesin, newKode) {
 
     google.script.run.withSuccessHandler(res => {
         if (res && res.authExpired) { if (msnInfo) { msnInfo.id_stop = oldKode; msnInfo.ket_stop = oldKode; } window.dtRenderList(); window.handleAuthExpired(res.message); return; }
-        if (res && res.success) window.showToast('Tahapan diperbarui ✓', 'ok');
+        if (res && res.success) window.showToast('Tahapan diperbarui âœ“', 'ok');
         else { if (msnInfo) { msnInfo.id_stop = oldKode; msnInfo.ket_stop = oldKode; } window.dtRenderList(); window.showAppAlert('Gagal', (res && res.message) || 'Gagal update', 'error'); }
     }).withFailureHandler(err => {
         if (msnInfo) { msnInfo.id_stop = oldKode; msnInfo.ket_stop = oldKode; } window.dtRenderList(); window.showAppAlert('Terputus', err.message, 'error');
@@ -1888,7 +1888,7 @@ window.dtSubmitToggle = function(payload) {
         if (res && res.success) {
             if (m && res.kain !== null && res.kain !== undefined) { m.jml_kain = res.kain; m.kain = res.kain; }
             window.dtMergeServer(res); window.dtRenderList();
-            window.showToast(`${id} ${payload.aksi === 'ON' ? 'dinyalakan' : 'dimatikan'} ✓`, 'ok');
+            window.showToast(`${id} ${payload.aksi === 'ON' ? 'dinyalakan' : 'dimatikan'} âœ“`, 'ok');
         } else { rollback(); window.showAppAlert("Gagal", (res && res.message) || "Gagal menyimpan", "error"); }
     }).withFailureHandler(err => {
         delete window.dtPending[id]; rollback(); window.showAppAlert("Terputus", err.message, "error");
@@ -1933,7 +1933,7 @@ window.dtSubmitGantiKain = function(payload) {
         if (res && res.authExpired) { rollback(); window.handleAuthExpired(res.message); return; }
         if (res && res.success) {
             if (m) { m.jenis_kain = res.jenis_kain || payload.jenis_kain; if (res.kain !== null && res.kain !== undefined) { m.jml_kain = res.kain; m.kain = res.kain; } }
-            window.dtRenderList(); window.showToast(`Jenis kain ${id} tersimpan ✓`, 'ok');
+            window.dtRenderList(); window.showToast(`Jenis kain ${id} tersimpan âœ“`, 'ok');
         } else { rollback(); window.showAppAlert("Gagal", (res && res.message) || "Gagal menyimpan", "error"); }
     }).withFailureHandler(err => {
         delete window.dtPending[id]; rollback(); window.showAppAlert("Terputus", err.message, "error");
