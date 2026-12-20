@@ -1,12 +1,12 @@
-const CACHE_NAME = 'app-in-weaving-v5.3';
+const CACHE_NAME = 'app-in-weaving-v5.4';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
-  './icons/icon-96.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icon-96.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first untuk index.html & app.js agar update GitHub langsung masuk
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js')) {
     event.respondWith(
       fetch(req)
@@ -46,7 +45,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first untuk ikon & manifest
   event.respondWith(
     caches.match(req).then((cached) => {
       return cached || fetch(req).then((res) => {
