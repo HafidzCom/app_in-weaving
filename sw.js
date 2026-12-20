@@ -1,12 +1,12 @@
-const CACHE_NAME = 'app-in-weaving-v5.7';
+const CACHE_NAME = 'app-in-weaving-v5.8';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
-  './icon-96.png',
-  './icon-192.png',
-  './icon-512.png'
+  './icon_96.png',
+  './icon_192.png',
+  './icon_512.png'
 ];
 
 self.addEventListener('install', (event) => {
