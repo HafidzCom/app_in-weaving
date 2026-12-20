@@ -83,7 +83,7 @@ window.tampilkanPopupBelumInstall = function() {
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl text-center animate-fade-in">
             <div class="relative w-20 h-20 mx-auto mb-3">
                 <div class="w-20 h-20 rounded-2xl bg-slate-50 border-2 border-cyan-200 shadow-md p-1.5 flex items-center justify-center overflow-hidden">
-                    <img src="./logo_192.png" alt="Logo App.in-Weaving" class="w-full h-full object-contain">
+                    <img src="./icon_192.png" alt="Logo App.in-Weaving" class="w-full h-full object-contain">
                 </div>
                 <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-500 text-white border-2 border-white flex items-center justify-center shadow">
                     <span class="material-icons-round text-[16px]">download</span>
