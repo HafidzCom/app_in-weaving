@@ -198,7 +198,7 @@ window.showPostInstallGuide = function() {
     <div id="pwaGuideModal" class="fixed inset-0 z-[100001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl animate-fade-in">
             <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3">
-                <img src="./logo_192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
+                <img src="./icon_192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
                 <div>
                     <h3 class="text-sm font-black text-emerald-600">Aplikasi Berhasil Terpasang!</h3>
                     <p class="text-[10px] font-bold text-slate-500">App.in-Weaving siap digunakan seperti aplikasi asli</p>
