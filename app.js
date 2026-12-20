@@ -50,9 +50,10 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxqBQoA3KWTcy26MVn5
 })();
 
 // =========================================================================
-// 0B. PENGENDALI INSTALL PWA (ANDROID, TASKBAR, START BAR, DESKTOP)
+// 0B. PENGENDALI INSTALL PWA (POPUP OTOMATIS BELUM TERINSTALL + LOGO)
 // =========================================================================
 window.deferredInstallPrompt = null;
+window._installPopupShown = false;
 
 window.isAppInstalled = function() {
     return window.matchMedia('(display-mode: standalone)').matches ||
@@ -64,14 +65,78 @@ window.isIosDevice = function() {
     return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
 };
 
+window.tutupPopupBelumInstall = function(ingatSesi) {
+    let el = document.getElementById('pwaBelumInstallModal');
+    if (el) el.remove();
+    if (ingatSesi) sessionStorage.setItem('skip_install_modal', '1');
+};
+
+window.tampilkanPopupBelumInstall = function() {
+    if (window.isAppInstalled()) return;
+    if (document.getElementById('pwaBelumInstallModal')) return;
+
+    const isIos = window.isIosDevice();
+    const siapInstall = !!window.deferredInstallPrompt;
+
+    document.body.insertAdjacentHTML('beforeend', `
+    <div id="pwaBelumInstallModal" class="fixed inset-0 z-[100001] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl text-center animate-fade-in">
+            <div class="relative w-20 h-20 mx-auto mb-3">
+                <div class="w-20 h-20 rounded-2xl bg-slate-50 border-2 border-cyan-200 shadow-md p-1.5 flex items-center justify-center overflow-hidden">
+                    <img src="./logo_192.png" alt="Logo App.in-Weaving" class="w-full h-full object-contain">
+                </div>
+                <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-500 text-white border-2 border-white flex items-center justify-center shadow">
+                    <span class="material-icons-round text-[16px]">download</span>
+                </span>
+            </div>
+
+            <span class="inline-block bg-amber-50 border border-amber-200 text-amber-700 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-2">
+                Aplikasi Belum Terinstall
+            </span>
+            <h3 class="text-base font-black text-slate-800 leading-tight mb-1.5">Install App.in-Weaving</h3>
+            <p class="text-[11px] font-medium text-slate-500 leading-relaxed mb-4">
+                Aplikasi belum terpasang di perangkat ini. Install sekarang agar berjalan layar penuh seperti aplikasi asli dan dapat disematkan ke <b>Layar Utama Android</b>, <b>Taskbar</b>, atau <b>Start Bar Windows</b>.
+            </p>
+
+            <div id="pwaModalHint" class="hidden text-left bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 text-[10px] font-medium text-slate-600 leading-relaxed space-y-1.5"></div>
+
+            <div class="space-y-2">
+                <button id="btnModalInstallNow" type="button" onclick="window.triggerPwaInstall()" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-black text-xs py-3 rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span class="material-icons-round text-base">${isIos ? 'ios_share' : 'install_mobile'}</span>
+                    ${siapInstall ? 'INSTALL APLIKASI SEKARANG' : (isIos ? 'CARA INSTALL DI IPHONE / IPAD' : 'INSTALL APLIKASI SEKARANG')}
+                </button>
+                <button type="button" onclick="window.tutupPopupBelumInstall(true)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px] py-2.5 rounded-xl transition-all cursor-pointer">
+                    Nanti Saja (Lanjut di Browser)
+                </button>
+            </div>
+        </div>
+    </div>`);
+};
+
 window.updateInstallUI = function() {
     const installed = window.isAppInstalled();
-    const canPrompt = !!window.deferredInstallPrompt || (window.isIosDevice() && !installed);
     const btnHdr = document.getElementById('btnInstallPwaHeader');
     const banner = document.getElementById('pwaInstallBanner');
 
-    if (btnHdr) btnHdr.classList.toggle('hidden', installed || !canPrompt);
-    if (banner) banner.classList.toggle('hidden', installed || !canPrompt || sessionStorage.getItem('hide_pwa_banner') === '1');
+    if (btnHdr) btnHdr.classList.toggle('hidden', installed);
+    if (banner) banner.classList.toggle('hidden', installed || sessionStorage.getItem('hide_pwa_banner') === '1');
+
+    // Jika popup sedang terbuka & browser baru saja siap install, segarkan tombolnya
+    const btnModal = document.getElementById('btnModalInstallNow');
+    const hintBox = document.getElementById('pwaModalHint');
+    if (btnModal && window.deferredInstallPrompt) {
+        btnModal.innerHTML = `<span class="material-icons-round text-base">install_mobile</span> INSTALL APLIKASI SEKARANG`;
+        if (hintBox) hintBox.classList.add('hidden');
+    }
+
+    // Tampilkan popup otomatis 1x saat dibuka lewat browser (belum terinstall)
+    const appReady = document.getElementById('appBottomMenu') && !document.getElementById('appBottomMenu').classList.contains('hidden');
+    if (!installed && appReady && !window._installPopupShown && sessionStorage.getItem('skip_install_modal') !== '1') {
+        window._installPopupShown = true;
+        setTimeout(() => {
+            if (!window.isAppInstalled()) window.tampilkanPopupBelumInstall();
+        }, 600);
+    }
 };
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -82,6 +147,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 window.addEventListener('appinstalled', () => {
     window.deferredInstallPrompt = null;
+    window.tutupPopupBelumInstall(false);
     window.updateInstallUI();
     window.showPostInstallGuide();
 });
@@ -97,12 +163,31 @@ window.triggerPwaInstall = async function() {
         window.deferredInstallPrompt = null;
         window.updateInstallUI();
         if (choice && choice.outcome === 'accepted') {
-            window.showToast('Memasang aplikasi...', 'info');
+            window.tutupPopupBelumInstall(false);
+            window.showToast('Memasang App.in-Weaving...', 'info');
         }
-    } else if (window.isIosDevice()) {
-        window.showIosInstallGuide();
-    } else {
-        window.showPostInstallGuide();
+        return;
+    }
+
+    // Fallback jika dibuka di iOS Safari atau browser yang tidak memicu prompt otomatis (mis. browser dalam WhatsApp)
+    if (!document.getElementById('pwaBelumInstallModal')) {
+        window.tampilkanPopupBelumInstall();
+    }
+    const hintBox = document.getElementById('pwaModalHint');
+    if (hintBox) {
+        hintBox.classList.remove('hidden');
+        if (window.isIosDevice()) {
+            hintBox.innerHTML = `
+                <b class="text-slate-800 block">Langkah Install di iPhone / iPad (Safari):</b>
+                <div>1. Ketuk ikon <b>Share</b> (kotak dengan panah ke atas) di bawah layar.</div>
+                <div>2. Pilih <b>Add to Home Screen / Tambahkan ke Layar Utama</b>.</div>
+                <div>3. Ketuk <b>Add / Tambah</b>.</div>`;
+        } else {
+            hintBox.innerHTML = `
+                <b class="text-slate-800 block">Install Manual dari Menu Browser:</b>
+                <div>• <b>Android (Chrome):</b> Pastikan dibuka di <b>Google Chrome</b> (bukan browser dalam WhatsApp), lalu ketuk titik tiga <b>⋮</b> di kanan atas → pilih <b>Install aplikasi / Tambahkan ke Layar Utama</b>.</div>
+                <div>• <b>PC (Chrome / Edge):</b> Klik ikon <b>Install</b> di ujung kanan kotak alamat URL, atau klik menu <b>⋮</b> → <b>Apps / Simpan &amp; bagikan</b> → <b>Install App.in-Weaving</b>.</div>`;
+        }
     }
 };
 
@@ -113,7 +198,7 @@ window.showPostInstallGuide = function() {
     <div id="pwaGuideModal" class="fixed inset-0 z-[100001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl animate-fade-in">
             <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-3">
-                <img src="./icon-192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
+                <img src="./logo_192.png" alt="Logo" class="w-12 h-12 rounded-xl border border-slate-200 shadow-sm bg-white p-0.5 object-contain">
                 <div>
                     <h3 class="text-sm font-black text-emerald-600">Aplikasi Berhasil Terpasang!</h3>
                     <p class="text-[10px] font-bold text-slate-500">App.in-Weaving siap digunakan seperti aplikasi asli</p>
@@ -124,7 +209,7 @@ window.showPostInstallGuide = function() {
                     <span class="material-icons-round text-cyan-600 text-lg shrink-0">desktop_windows</span>
                     <div>
                         <b class="text-slate-800 block">Windows (Taskbar, Start Bar, Desktop):</b>
-                        Jika popup browser muncul, centang <b>Pin to taskbar</b>, <b>Pin to Start</b>, atau <b>Desktop shortcut</b>. Atau klik menu <b>â‹®</b> di pojok kanan atas jendela aplikasi â†’ <b>Pin to taskbar</b>.
+                        Centang <b>Pin to taskbar</b>, <b>Pin to Start</b>, atau <b>Desktop shortcut</b> pada dialog browser. Atau klik menu <b>⋮</b> di pojok kanan atas jendela aplikasi → <b>Pin to taskbar</b>.
                     </div>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-start gap-2">
@@ -136,24 +221,6 @@ window.showPostInstallGuide = function() {
                 </div>
             </div>
             <button type="button" onclick="document.getElementById('pwaGuideModal').remove()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-2.5 rounded-xl shadow active:scale-95 transition-all">MENGERTI</button>
-        </div>
-    </div>`);
-};
-
-window.showIosInstallGuide = function() {
-    let old = document.getElementById('pwaGuideModal');
-    if (old) old.remove();
-    document.body.insertAdjacentHTML('beforeend', `
-    <div id="pwaGuideModal" class="fixed inset-0 z-[100001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-2xl animate-fade-in text-center">
-            <img src="./icon-192.png" alt="Logo" class="w-14 h-14 mx-auto rounded-xl border border-slate-200 shadow-sm mb-3">
-            <h3 class="text-sm font-black text-slate-800 mb-1.5">Install di iPhone / iPad</h3>
-            <p class="text-[11px] font-medium text-slate-600 leading-relaxed mb-4">
-                1. Ketuk tombol <b>Share</b> (ikon kotak dengan panah ke atas) di Safari.<br>
-                2. Pilih <b>Add to Home Screen / Tambahkan ke Layar Utama</b>.<br>
-                3. Ketuk <b>Add</b>.
-            </p>
-            <button type="button" onclick="document.getElementById('pwaGuideModal').remove()" class="w-full bg-cyan-600 text-white font-black text-xs py-2.5 rounded-xl">TUTUP</button>
         </div>
     </div>`);
 };
