@@ -1,8 +1,7 @@
-const CACHE_NAME = 'app-in-weaving-v5.9';
+const CACHE_NAME = 'app-in-weaving-v6.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './app.js',
   './manifest.json',
   './icon_96.png',
   './icon_192.png',
@@ -32,7 +31,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
